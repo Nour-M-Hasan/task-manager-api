@@ -11,7 +11,7 @@ class TaskViewSet(viewsets.ModelViewSet):
         return Task.objects.filter(owner=self.request.user)
 
     def perform_create(self, serializer):
-        serializer.save(owner=self.request.user)
+        serializer.save(owner=self.request.user).select_related("category")
 
 
 class CategoryViewSet(viewsets.ModelViewSet):
