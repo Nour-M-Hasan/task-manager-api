@@ -1,8 +1,7 @@
 import pytest
 from django.contrib.auth.models import User
 from rest_framework.test import APIClient
-
-from tasks.models import Task
+from tasks.models import Task, Category
 
 @pytest.fixture
 def user(db):
@@ -49,3 +48,12 @@ def test_unauthenticated_rejected():
 
     response = anonymous.get("/api/tasks/")
     assert response.status_code in (401, 403)
+
+
+def test_cannot_use_other_users_category(client):
+    other = User.objects.create_user(username="sara", password="Pass12345!")
+    cat = Category.objects.create(name="secret", owner=other)
+
+    response = client.post("/api/tasks/", {"title": "task", "category": cat.id})
+
+    assert response.status_code == (400)
