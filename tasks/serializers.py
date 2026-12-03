@@ -22,4 +22,10 @@ class TaskSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError(
                 " short title"
             )
-        return value    
+        return value
+
+    def validate_category(self, value):
+        request = self.context["request"]
+        if value is not None and value.owner != request.user:
+            raise serializers.ValidationError("Invalid category.")
+        return value
